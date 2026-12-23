@@ -21,7 +21,6 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// SubmitBlock
 // BidType says, from Gloas on, who pays the proposer of a bid and whose stake backs it.
 // The values are the X-Bid-Type header values of HTTP submissions, which are Ultrasound's:
 // https://github.com/ultrasoundmoney/relay-docs/blob/main/epbs/gloas-builder-api.md
@@ -1587,6 +1586,7 @@ func (x *PreFetchGetPayloadResponse) GetSszVersionedExecutionPayload() []byte {
 	return nil
 }
 
+// SubmitBlock
 type SubmitBlockRequest struct {
 	state         protoimpl.MessageState
 	sizeCache     protoimpl.SizeCache

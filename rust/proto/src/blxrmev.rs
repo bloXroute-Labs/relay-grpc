@@ -281,6 +281,7 @@ pub struct PreFetchGetPayloadResponse {
     #[prost(bytes="vec", tag="3")]
     pub ssz_versioned_execution_payload: ::prost::alloc::vec::Vec<u8>,
 }
+/// SubmitBlock
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SubmitBlockRequest {
     #[prost(uint64, tag="1")]
@@ -723,7 +724,6 @@ pub struct BuilderBid {
     #[prost(bytes="vec", tag="5")]
     pub pubkey: ::prost::alloc::vec::Vec<u8>,
 }
-/// SubmitBlock
 /// BidType says, from Gloas on, who pays the proposer of a bid and whose stake backs it.
 /// The values are the X-Bid-Type header values of HTTP submissions, which are Ultrasound's:
 /// <https://github.com/ultrasoundmoney/relay-docs/blob/main/epbs/gloas-builder-api.md>
