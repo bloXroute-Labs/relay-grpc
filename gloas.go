@@ -24,7 +24,10 @@ import (
 // together; here they are side by side, as the proto carries them. This type is never
 // encoded or signed, only converted. go-builder-client has no Gloas submission, so the
 // converters below use this, and the relay builds its own submission type from it.
+// BidType is the proto's bid_type, which an HTTP submission sends as its X-Bid-Type header
+// rather than in the signed body; its zero value, BID_TYPE_UNSPECIFIED, means trusted.
 type GloasRequest struct {
+	BidType           BidType
 	Message           *v1.BidTrace
 	ParentBlockRoot   phase0.Root
 	ExecutionPayload  *gloas.ExecutionPayload
@@ -91,6 +94,7 @@ func GloasRequestToProtoRequest(block *GloasRequest) *SubmitBlockRequest {
 		BlobsBundle:       convertFuluBlobBundleToProto(block.BlobsBundle),
 		Signature:         block.Signature[:],
 		ExecutionRequests: ConvertGloasExecutionRequestToProto(block.ExecutionRequests),
+		BidType:           block.BidType,
 	}
 }
 
@@ -147,6 +151,7 @@ func ProtoRequestToGloasRequest(block *SubmitBlockRequest) (*GloasRequest, error
 	}
 
 	return &GloasRequest{
+		BidType: block.BidType,
 		Message: &v1.BidTrace{
 			Slot:                 block.BidTrace.Slot,
 			ParentHash:           b32(block.BidTrace.ParentHash),

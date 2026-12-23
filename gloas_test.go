@@ -19,6 +19,7 @@ import (
 
 func testGloasRequest() *GloasRequest {
 	return &GloasRequest{
+		BidType: BidType_BID_TYPE_TRUSTLESS_PARTIAL,
 		Message: &v1.BidTrace{
 			Slot:                 64,
 			ParentHash:           phase0.Hash32{0x01},
@@ -69,8 +70,8 @@ func testGloasRequest() *GloasRequest {
 }
 
 // A Gloas submission survives the trip through the proto and its wire encoding, including
-// what Gloas adds: the parent block root, the block access list, the slot number and the
-// builder deposits and exits.
+// what Gloas adds: the bid type, the parent block root, the block access list, the slot
+// number and the builder deposits and exits.
 func TestGloasRequestProtoRoundTrip(t *testing.T) {
 	request := testGloasRequest()
 
@@ -103,6 +104,22 @@ func TestProtoRequestToGloasRequestNeedsTheParentBlockRoot(t *testing.T) {
 			require.ErrorContains(t, err, "parent block root")
 			_, err = ProtoRequestToBidtracePayload(protoRequest)
 			require.ErrorContains(t, err, "parent block root")
+		})
+	}
+}
+
+// A Gloas block without its bid trace or payload is refused rather than read through a nil
+// pointer.
+func TestProtoRequestToGloasBidtracePayloadNeedsTheTraceAndPayload(t *testing.T) {
+	for name, strip := range map[string]func(*SubmitBlockRequest){
+		"bid trace":         func(r *SubmitBlockRequest) { r.BidTrace = nil },
+		"execution payload": func(r *SubmitBlockRequest) { r.ExecutionPayload = nil },
+	} {
+		t.Run(name, func(t *testing.T) {
+			protoRequest := GloasRequestToProtoRequest(testGloasRequest())
+			strip(protoRequest)
+			_, err := ProtoRequestToBidtracePayload(protoRequest)
+			require.ErrorContains(t, err, name+" missing")
 		})
 	}
 }

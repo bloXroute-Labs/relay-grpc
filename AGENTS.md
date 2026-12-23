@@ -68,7 +68,9 @@ These are maintained by hand and must be updated when the schema changes:
   builder deposits and exits). go-builder-client has no Gloas submission type, so they use
   `GloasRequest`, Helix's and Ultrasound's `SignedBidSubmissionGloas` in go-eth2-client's
   types, and `ProtoRequestToVersionedRequest`, whose result is go-builder-client's, refuses
-  Gloas. The relay builds its own submission type from `GloasRequest`. The proto fields
+  Gloas. The relay builds its own submission type from `GloasRequest`. `GloasRequest.BidType`
+  carries the proto's `bid_type` both ways, so a caller that leaves it unset sends a trusted
+  bid. The proto fields
   Gloas adds (`parent_block_root`, `BlockAccessList`, `SlotNumber`, `builderDeposits`,
   `builderExits`, and `bid_type`, a `BidType` enum whose values are Ultrasound's
   `X-Bid-Type` ones and whose zero value, `BID_TYPE_UNSPECIFIED`, means trusted) are unset before Gloas. `BidtracePayload.ParentBlockRoot` is set only
