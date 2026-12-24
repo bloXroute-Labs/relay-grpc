@@ -234,6 +234,13 @@ func ProtoRequestToFuluRequest(block *SubmitBlockRequest) (*apiFulu.SubmitBlockR
 }
 
 func ProtoRequestToFuluBidtracePayload(block *SubmitBlockRequest) (*BidtracePayload, error) {
+	switch {
+	case block.BidTrace == nil:
+		return nil, fmt.Errorf("block: bid trace missing")
+	case block.ExecutionPayload == nil:
+		return nil, fmt.Errorf("block: execution payload missing")
+	}
+
 	value, err := uint256.FromHex(block.BidTrace.Value)
 	if err != nil {
 		return nil, fmt.Errorf("failed to convert fulu block value %s to uint256: %s", block.BidTrace.Value, err.Error())
